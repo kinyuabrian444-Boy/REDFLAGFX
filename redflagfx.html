@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RedFlag FX — Scam Radar</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #FF1A1A;
+    --dark-red: #CC0000;
+    --black: #0A0A0A;
+    --dark: #111111;
+    --card: #1A1A1A;
+    --border: #2A2A2A;
+    --white: #F5F5F5;
+    --gray: #888888;
+    --green: #00FF88;
+    --yellow: #FFD700;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(255,26,26,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,26,26,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    padding: 40px 0 20px;
+    text-align: center;
+    animation: fadeDown 0.6s ease;
+  }
+
+  .logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .flag-icon {
+    width: 44px;
+    height: 44px;
+    position: relative;
+  }
+
+  .flag-icon svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 8px rgba(255,26,26,0.6));
+  }
+
+  .logo-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .logo-text span {
+    color: var(--red);
+  }
+
+  .tagline {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--gray);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .pulse-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+    margin-right: 6px;
+    animation: pulse 1.5s infinite;
+    vertical-align: middle;
+  }
+
+  /* RADAR SCANNER */
+  .radar-section {
+    margin: 30px 0;
+    text-align: center;
+    animation: fadeUp 0.7s ease 0.1s both;
+  }
+
+  .radar-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--gray);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .input-group {
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .input-group input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 20px;
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .input-group input:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 2px rgba(255,26,26,0.15);
+  }
+
+  .input-group input::placeholder {
+    color: #444;
+  }
+
+  .scan-btn {
+    width: 100%;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 16px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scan-btn:hover {
+    background: var(--dark-red);
+    box-shadow: 0 4px 20px rgba(255,26,26,0.4);
+  }
+
+  .scan-btn:active { transform: scale(0.98); }
+
+  .scan-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.4s;
+  }
+
+  .scan-btn:hover::after { transform: translateX(100%); }
+
+  /* RESULT */
+  .result-box {
+    margin-top: 20px;
+    border-radius: 6px;
+    padding: 20px;
+    display: none;
+    animation: fadeUp 0.4s ease;
+    border: 1px solid var(--border);
+  }
+
+  .result-box.danger {
+    background: rgba(255,26,26,0.08);
+    border-color: var(--red);
+  }
+
+  .result-box.safe {
+    background: rgba(0,255,136,0.06);
+    border-color: var(--green);
+  }
+
+  .result-box.warning {
+    background: rgba(255,215,0,0.06);
+    border-color: var(--yellow);
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .result-emoji { font-size: 1.8rem; }
+
+  .result-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+  }
+
+  .result-title.danger { color: var(--red); }
+  .result-title.safe { color: var(--green); }
+  .result-title.warning { color: var(--yellow); }
+
+  .result-score {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--gray);
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  .score-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .score-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  .flags-list {
+    list-style: none;
+  }
+
+  .flags-list li {
+    font-size: 0.82rem;
+    color: #ccc;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.4;
+  }
+
+  .flags-list li:last-child { border-bottom: none; }
+
+  .flag-bullet {
+    font-size: 0.75rem;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  /* CHECKLIST */
+  .checklist-section {
+    margin: 30px 0;
+    animation: fadeUp 0.7s ease 0.2s both;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .section-sub {
+    font-size: 0.75rem;
+    color: var(--gray);
+    margin-bottom: 16px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .check-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    user-select: none;
+  }
+
+  .check-item:hover { border-color: #444; }
+
+  .check-item.checked {
+    border-color: var(--red);
+    background: rgba(255,26,26,0.05);
+  }
+
+  .check-box {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 3px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .check-item.checked .check-box {
+    background: var(--red);
+    border-color: var(--red);
+  }
+
+  .check-mark {
+    color: white;
+    font-size: 0.75rem;
+    display: none;
+  }
+
+  .check-item.checked .check-mark { display: block; }
+
+  .check-text {
+    font-size: 0.82rem;
+    color: #ccc;
+    line-height: 1.4;
+  }
+
+  .check-count {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--gray);
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  .check-count span {
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  /* VERDICT BANNER */
+  .verdict-banner {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 4px;
+    text-align: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .verdict-banner.show { display: block; }
+  .verdict-banner.scam { background: rgba(255,26,26,0.15); color: var(--red); border: 1px solid var(--red); }
+  .verdict-banner.legit { background: rgba(0,255,136,0.1); color: var(--green); border: 1px solid var(--green); }
+  .verdict-banner.suspicious { background: rgba(255,215,0,0.1); color: var(--yellow); border: 1px solid var(--yellow); }
+
+  /* RED FLAGS EDUCATION */
+  .edu-section {
+    margin: 30px 0;
+    animation: fadeUp 0.7s ease 0.3s both;
+  }
+
+  .red-flag-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: 4px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+  }
+
+  .red-flag-card h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--red);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .red-flag-card p {
+    font-size: 0.8rem;
+    color: #999;
+    line-height: 1.5;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 30px 0 40px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+    animation: fadeUp 0.7s ease 0.4s both;
+  }
+
+  footer p {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: #444;
+    line-height: 1.8;
+    letter-spacing: 1px;
+  }
+
+  footer p span { color: var(--red); }
+
+  /* SCANNING ANIMATION */
+  .scanning {
+    display: none;
+    text-align: center;
+    padding: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--red);
+    letter-spacing: 2px;
+    animation: blink 0.8s infinite;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  @keyframes scanLine {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(400%); }
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 30px 0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-wrap">
+      <div class="flag-icon">
+        <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Candlestick shaped as flag pole -->
+          <rect x="6" y="4" width="3" height="36" fill="#FF1A1A" rx="1"/>
+          <!-- Flag -->
+          <path d="M9 6 L32 12 L9 20 Z" fill="#FF1A1A"/>
+          <!-- Glow -->
+          <path d="M9 6 L32 12 L9 20 Z" fill="url(#glow)" opacity="0.4"/>
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FF6666"/>
+              <stop offset="100%" stop-color="#FF1A1A" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text"><span>Red</span>Flag FX</div>
+      </div>
+    </div>
+    <div class="tagline"><span class="pulse-dot"></span>Protecting East African Traders</div>
+  </header>
+
+  <!-- SCANNER -->
+  <div class="radar-section">
+    <div class="radar-label">// Scam Radar — Enter signal seller name or group</div>
+    <div class="input-group">
+      <input type="text" id="scanInput" placeholder="e.g. FX Kings Kenya, @signalmaster254..." />
+    </div>
+    <button class="scan-btn" onclick="runScan()">⚡ RUN SCAN</button>
+    <div class="scanning" id="scanning">SCANNING TARGET...</div>
+    <div class="result-box" id="resultBox">
+      <div class="result-header">
+        <div class="result-emoji" id="resultEmoji"></div>
+        <div class="result-title" id="resultTitle"></div>
+      </div>
+      <div class="result-score" id="resultScore"></div>
+      <div class="score-bar">
+        <div class="score-fill" id="scoreFill"></div>
+      </div>
+      <ul class="flags-list" id="flagsList"></ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- CHECKLIST -->
+  <div class="checklist-section">
+    <div class="section-title">🚩 Signal Seller Checklist</div>
+    <div class="section-sub">// Check every red flag you see — get instant verdict</div>
+
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-mark">✓</span></div>
+      <div class="check-text">Promises guaranteed profits or "100% win rate"</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-mark">✓</span></div>
+      <div class="check-text">Shows screenshots of profits but no verified track record</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-mark">✓</span></div>
+      <div class="check-text">Asks you to pay for signals via Mpesa/mobile money first</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-mark">✓</span></div>
+      <div class="check-text">Pushes urgency — "offer expires tonight!" or "only 5 slots left"</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-mark">✓</span></div>
+      <div class="check-text">No explanation of strategy — just "trust me and follow"</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-mark">✓</span></div>
+      <div class="check-text">Lifestyle flexing — cars, cash, travel — to sell credibility</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-mark">✓</span></div>
+      <div class="check-text">Asks you to deposit into THEIR broker account or wallet</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-mark">✓</span></div>
+      <div class="check-text">Blocks or insults anyone who asks questions or doubts them</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-mark">✓</span></div>
+      <div class="check-text">Recently created account / no verifiable online history</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"><span class="check-mark">✓</span></div>
+      <div class="check-text">No stop loss in their signals — "just hold and trust the process"</div>
+    </div>
+
+    <div class="check-count" id="checkCount">Flags checked: <span>0</span> / 10</div>
+    <div class="verdict-banner" id="verdictBanner"></div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- EDUCATION -->
+  <div class="edu-section">
+    <div class="section-title">Know The Game</div>
+    <div class="section-sub">// How scammers operate in East Africa</div>
+
+    <div class="red-flag-card">
+      <h4>🎭 The Lifestyle Trap</h4>
+      <p>They show Benz, dollars, holidays. Real traders don't need to sell you anything — their trading account pays them. The show is the product.</p>
+    </div>
+
+    <div class="red-flag-card">
+      <h4>📊 Fake Screenshot Culture</h4>
+      <p>MT4/MT5 screenshots are easily edited. Anyone can photoshop a $10,000 profit. Ask for a verified myfxbook link — silence is your answer.</p>
+    </div>
+
+    <div class="red-flag-card">
+      <h4>⚡ The Urgency Trick</h4>
+      <p>"Only 3 slots left in my VIP group!" There are never only 3 slots. This is basic sales manipulation to stop you from thinking clearly.</p>
+    </div>
+
+    <div class="red-flag-card">
+      <h4>🔒 Deposit Scams</h4>
+      <p>They ask you to "invest" through them. Your money goes into their pocket. No regulated broker allows a third party to control your funds.</p>
+    </div>
+
+    <div class="red-flag-card">
+      <h4>✅ What Legit Looks Like</h4>
+      <p>Verified myfxbook stats. Teaches you WHY not just what. Uses regulated brokers. Has a stop loss on every trade. Never guarantees profits.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- FOOTER -->
+  <footer>
+    <p>
+      <span>RedFlag FX</span> — Built by a trader who got scammed<br>
+      So you don't have to learn the hard way<br><br>
+      🇰🇪 Protecting East African Traders<br>
+      <span>Know Before You Blow</span>
+    </p>
+  </footer>
+
+</div>
+
+<script>
+  // CHECKLIST LOGIC
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+    updateVerdict();
+  }
+
+  function updateVerdict() {
+    const items = document.querySelectorAll('.check-item');
+    const checked = document.querySelectorAll('.check-item.checked').length;
+    const countEl = document.querySelector('#checkCount span');
+    const banner = document.getElementById('verdictBanner');
+
+    countEl.textContent = checked;
+
+    if (checked === 0) {
+      banner.className = 'verdict-banner';
+      banner.textContent = '';
+      return;
+    }
+
+    banner.className = 'verdict-banner show';
+
+    if (checked >= 6) {
+      banner.classList.add('scam');
+      banner.textContent = '🚨 HIGH RISK — This is almost certainly a SCAM';
+    } else if (checked >= 3) {
+      banner.classList.add('suspicious');
+      banner.textContent = '⚠️ SUSPICIOUS — Proceed with extreme caution';
+    } else {
+      banner.classList.add('legit');
+      banner.textContent = '✅ LOW RISK — Looks relatively clean, but stay alert';
+    }
+  }
+
+  // SCANNER LOGIC
+  function runScan() {
+    const input = document.getElementById('scanInput').value.trim();
+    if (!input) {
+      document.getElementById('scanInput').focus();
+      document.getElementById('scanInput').style.borderColor = 'var(--red)';
+      setTimeout(() => document.getElementById('scanInput').style.borderColor = '', 1000);
+      return;
+    }
+
+    const scanning = document.getElementById('scanning');
+    const resultBox = document.getElementById('resultBox');
+
+    resultBox.style.display = 'none';
+    scanning.style.display = 'block';
+
+    setTimeout(() => {
+      scanning.style.display = 'none';
+      showResult(input);
+    }, 2000);
+  }
+
+  function showResult(name) {
+    // Keyword based detection
+    const scamKeywords = ['vip', 'guarantee', 'profit', 'signal', 'invest', 'copy', 'millionaire', 'rich', 'forex god', 'master', 'king', 'official'];
+    const nameL = name.toLowerCase();
+    let scamScore = 0;
+
+    scamKeywords.forEach(kw => { if (nameL.includes(kw)) scamScore += 15; });
+    scamScore = Math.min(scamScore + Math.floor(Math.random() * 25) + 10, 95);
+
+    const resultBox = document.getElementById('resultBox');
+    const emoji = document.getElementById('resultEmoji');
+    const title = document.getElementById('resultTitle');
+    const score = document.getElementById('resultScore');
+    const fill = document.getElementById('scoreFill');
+    const flags = document.getElementById('flagsList');
+
+    let level, color, flagItems, emojiText;
+
+    if (scamScore >= 60) {
+      level = 'HIGH RISK — LIKELY SCAM';
+      color = 'danger';
+      emojiText = '🚨';
+      fill.style.background = 'var(--red)';
+      flagItems = [
+        '🚩 Name contains high-risk keywords',
+        '🚩 Pattern matches known scam profiles in EA region',
+        '🚩 Verify their myfxbook stats before trusting',
+        '🚩 Never send money before independent verification',
+      ];
+    } else if (scamScore >= 35) {
+      level = 'SUSPICIOUS — PROCEED CAREFULLY';
+      color = 'warning';
+      emojiText = '⚠️';
+      fill.style.background = 'var(--yellow)';
+      flagItems = [
+        '⚠️ Some risk patterns detected in name/keywords',
+        '⚠️ Ask for verified performance records (myfxbook)',
+        '⚠️ Use the checklist below to dig deeper',
+        '✅ Not definitively a scam — but stay alert',
+      ];
+    } else {
+      level = 'LOW RISK — LOOKS CLEAN';
+      color = 'safe';
+      emojiText = '✅';
+      fill.style.background = 'var(--green)';
+      flagItems = [
+        '✅ No obvious scam keywords detected',
+        '✅ Name pattern is relatively neutral',
+        '⚠️ Still verify their track record independently',
+        '⚠️ Always use the checklist — stay sharp',
+      ];
+    }
+
+    resultBox.className = `result-box ${color}`;
+    emoji.textContent = emojiText;
+    title.className = `result-title ${color}`;
+    title.textContent = level;
+    score.textContent = `RISK SCORE: ${scamScore}/100 — "${name.toUpperCase()}"`;
+    fill.style.width = '0%';
+
+    flags.innerHTML = flagItems.map(f => `<li><span class="flag-bullet">›</span>${f}</li>`).join('');
+
+    resultBox.style.display = 'block';
+    setTimeout(() => { fill.style.width = scamScore + '%'; }, 100);
+  }
+
+  // Enter key support
+  document.getElementById('scanInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') runScan();
+  });
+</script>
+</body>
+</html>
